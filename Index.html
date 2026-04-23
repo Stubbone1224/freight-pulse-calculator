@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Freight Rate Calculator — Freight Pulse</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #194ABF;
+    --teal: #0F9DA6;
+    --navy: #0A1F4E;
+    --ice: #F2F6FF;
+    --teal-tint: #E4F8F9;
+    --dark: #1A2740;
+    --mid: #4A6080;
+    --light-border: #C5D4F5;
+    --white: #ffffff;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ice);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--blue);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    display: flex; align-items: flex-end;
+    gap: 3px; padding: 7px 7px 6px;
+  }
+  .logo-mark span {
+    display: block; border-radius: 2px;
+    background: var(--teal);
+  }
+  .logo-mark span:nth-child(1) { width: 5px; height: 8px; }
+  .logo-mark span:nth-child(2) { width: 5px; height: 13px; }
+  .logo-mark span:nth-child(3) { width: 5px; height: 18px; background: white; }
+
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-name { font-size: 17px; font-weight: 600; color: white; letter-spacing: -0.3px; line-height: 1.1; }
+  .logo-name span { color: var(--teal); }
+  .logo-tagline { font-size: 9px; color: rgba(255,255,255,0.55); letter-spacing: 0.14em; text-transform: uppercase; }
+
+  .hero {
+    background: var(--blue);
+    padding: 40px 40px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -1px; left: 0; right: 0; height: 40px;
+    background: var(--ice);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero h1 {
+    font-size: 32px; font-weight: 600; color: white;
+    letter-spacing: -0.5px; line-height: 1.2;
+    max-width: 480px;
+  }
+  .hero h1 span { color: var(--teal); }
+  .hero p {
+    margin-top: 10px; font-size: 14px;
+    color: rgba(255,255,255,0.6); max-width: 400px; line-height: 1.6;
+  }
+
+  .container {
+    max-width: 860px; margin: 0 auto;
+    padding: 32px 24px 60px;
+  }
+
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 620px) {
+    .calc-grid { grid-template-columns: 1fr; }
+    header { padding: 16px 20px; }
+    .hero { padding: 28px 20px 50px; }
+    .hero h1 { font-size: 24px; }
+    .container { padding: 24px 16px 48px; }
+  }
+
+  .card {
+    background: white;
+    border-radius: 14px;
+    border: 0.5px solid var(--light-border);
+    padding: 24px;
+  }
+  .card.full { grid-column: 1 / -1; }
+  .card.result-card {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .card-title {
+    font-size: 11px; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--mid); margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title::before {
+    content: '';
+    display: block; width: 12px; height: 3px;
+    border-radius: 2px; background: var(--teal);
+  }
+  .result-card .card-title { color: rgba(255,255,255,0.5); }
+  .result-card .card-title::before { background: var(--teal); }
+
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--mid); margin-bottom: 6px;
+  }
+
+  input[type="number"], select {
+    width: 100%; height: 42px;
+    border: 1px solid var(--light-border);
+    border-radius: 8px;
+    padding: 0 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--dark);
+    background: var(--ice);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -webkit-appearance: none;
+  }
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(25,74,191,0.12);
+    background: white;
+  }
+  select { cursor: pointer; }
+
+  .input-wrap { position: relative; }
+  .input-prefix, .input-suffix {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    font-size: 13px; color: var(--mid); pointer-events: none;
+  }
+  .input-prefix { left: 12px; }
+  .input-suffix { right: 12px; }
+  .input-wrap input { padding-left: 26px; }
+  .input-wrap.has-suffix input { padding-right: 40px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .mode-tabs {
+    display: flex; gap: 8px; margin-bottom: 18px;
+  }
+  .mode-tab {
+    flex: 1; padding: 9px 4px;
+    border: 1px solid var(--light-border);
+    border-radius: 8px; background: var(--ice);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500; color: var(--mid);
+    cursor: pointer; text-align: center;
+    transition: all 0.15s;
+  }
+  .mode-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .mode-tab.active {
+    background: var(--blue); border-color: var(--blue);
+    color: white;
+  }
+
+  .calc-btn {
+    width: 100%; height: 50px; margin-top: 8px;
+    background: var(--teal); border: none;
+    border-radius: 10px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600; color: white;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .calc-btn:hover { background: #0d8a92; }
+  .calc-btn:active { transform: scale(0.98); }
+
+  .result-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin-bottom: 16px;
+  }
+  @media (max-width: 500px) { .result-grid { grid-template-columns: 1fr 1fr; } }
+
+  .result-stat { text-align: center; }
+  .result-stat .val {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px; font-weight: 500;
+    color: white; line-height: 1.1;
+  }
+  .result-stat .val.accent { color: var(--teal); }
+  .result-stat .lbl {
+    font-size: 10px; color: rgba(255,255,255,0.5);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-top: 4px;
+  }
+
+  .result-divider {
+    border: none; border-top: 1px solid rgba(255,255,255,0.1);
+    margin: 16px 0;
+  }
+
+  .result-range {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .result-range .range-label { font-size: 12px; color: rgba(255,255,255,0.5); }
+  .range-bar {
+    flex: 1; height: 6px; background: rgba(255,255,255,0.1);
+    border-radius: 3px; margin: 0 12px; overflow: hidden;
+  }
+  .range-fill {
+    height: 100%; background: var(--teal);
+    border-radius: 3px; transition: width 0.5s ease;
+  }
+  .result-range .range-val { font-size: 12px; font-weight: 500; color: white; font-family: 'DM Mono', monospace; }
+
+  .disclaimer {
+    font-size: 11px; color: rgba(255,255,255,0.35);
+    text-align: center; line-height: 1.5;
+  }
+
+  .breakdown-list { list-style: none; }
+  .breakdown-list li {
+    display: flex; justify-content: space-between;
+    padding: 9px 0; border-bottom: 0.5px solid var(--light-border);
+    font-size: 13px;
+  }
+  .breakdown-list li:last-child { border-bottom: none; }
+  .breakdown-list li .bk-label { color: var(--mid); }
+  .breakdown-list li .bk-val { font-family: 'DM Mono', monospace; font-weight: 500; color: var(--dark); }
+  .breakdown-list li.bk-total .bk-label { font-weight: 600; color: var(--dark); }
+  .breakdown-list li.bk-total .bk-val { color: var(--blue); font-size: 15px; }
+
+  .hidden { display: none; }
+
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 10px; font-weight: 500;
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .badge-teal { background: var(--teal-tint); color: #0A6B72; }
+  .badge-blue { background: #E6EEFF; color: var(--blue); }
+  .badge-amber { background: #FFF8E1; color: #7A5C00; }
+
+  .tips-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+  }
+  @media (max-width: 540px) { .tips-grid { grid-template-columns: 1fr; } }
+  .tip-item {
+    background: var(--teal-tint);
+    border-radius: 10px; padding: 14px;
+  }
+  .tip-item .tip-icon {
+    width: 28px; height: 28px; background: var(--teal);
+    border-radius: 6px; margin-bottom: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tip-item .tip-icon svg { width: 14px; height: 14px; }
+  .tip-item .tip-title { font-size: 12px; font-weight: 600; color: var(--dark); margin-bottom: 4px; }
+  .tip-item .tip-body { font-size: 11px; color: var(--mid); line-height: 1.5; }
+
+  footer {
+    background: var(--navy); padding: 20px 40px;
+    text-align: center;
+  }
+  footer p { font-size: 11px; color: rgba(255,255,255,0.3); line-height: 1.6; }
+  footer span { color: rgba(255,255,255,0.5); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="logo-text">
+    <div class="logo-name">Freight <span>Pulse</span></div>
+    <div class="logo-tagline">Logistics Intelligence</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Freight Rate <span>Calculator</span></h1>
+  <p>Estimate shipping costs across truckload, LTL, and intermodal modes using current US market benchmarks.</p>
+</div>
+
+<div class="container">
+  <div class="calc-grid">
+
+    <div class="card full">
+      <div class="card-title">Shipment Mode</div>
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="TL" onclick="setMode('TL',this)">Truckload (TL)</button>
+        <button class="mode-tab" data-mode="LTL" onclick="setMode('LTL',this)">LTL</button>
+        <button class="mode-tab" data-mode="IM" onclick="setMode('IM',this)">Intermodal</button>
+      </div>
+      <div class="two-col">
+        <div class="field">
+          <label>Equipment Type</label>
+          <select id="equipment">
+            <option value="dryvan">Dry Van</option>
+            <option value="reefer">Refrigerated</option>
+            <option value="flatbed">Flatbed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Lane Type</label>
+          <select id="lane">
+            <option value="national">National (1,000–2,000 mi)</option>
+            <option value="regional">Regional (300–999 mi)</option>
+            <option value="local">Local (&lt;300 mi)</option>
+            <option value="custom">Custom Mileage</option>
+          </select>
+        </div>
+      </div>
+      <div class="field hidden" id="custom-miles-field">
+        <label>Miles</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="custom-miles" placeholder="0" min="1" max="5000"/>
+          <span class="input-suffix">mi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Cargo Details</div>
+      <div class="field">
+        <label>Weight</label>
+        <div class="input-wrap has-suffix">
+          <input type="number" id="weight" placeholder="0" min="1" max="48000"/>
+          <span class="input-suffix">lbs</span>
+        </div>
+      </div>
+      <div class="field" id="dims-field">
+        <label>Dimensions (L × W × H)</label>
+        <div class="two-col">
+          <div class="input-wrap has-suffix">
+            <input type="number" id="dim-l" placeholder="48" min="1"/>
+            <span class="input-suffix">in</span>
+          </div>
+          <div class="input-wrap has-suffix">
+            <input type="number" id="dim-w" placeholder="40" min="1"/>
+            <span class="input-suffix">in</span>
+          </div>
+        </div>
+        <div class="input-wrap has-suffix" style="margin-top:8px">
+          <input type="number" id="dim-h" placeholder="48" min="1"/>
+          <span class="input-suffix">in</span>
+        </div>
+      </div>
+      <div class="field" id="pallets-field">
+        <label>Pallets</label>
+        <input type="number" id="pallets" placeholder="1" min="1" max="26"/>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Market Conditions</div>
+      <div class="field">
+        <label>Diesel Price ($/gal)</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input type="number" id="diesel" value="5.05" step="0.01" min="2" max="8"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Market Condition</label>
+        <select id="market">
+          <option value="tight">Tight (Carrier's market)</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="soft">Soft (Shipper's market)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Hazmat / Special Handling</label>
+        <select id="hazmat">
+          <option value="no">No</option>
+          <option value="yes">Yes (+15%)</option>
+        </select>
+      </div>
+      <button class="calc-btn" onclick="calculate()">Calculate Rate ›</button>
+    </div>
+
+    <div class="card full result-card" id="result-card" style="display:none">
+      <div class="card-title">Estimated Rate</div>
+      <div class="result-grid" id="result-stats"></div>
+      <hr class="result-divider"/>
+      <div class="result-range">
+        <span class="range-label">Low</span>
+        <div class="range-bar"><div class="range-fill" id="range-fill" style="width:50%"></div></div>
+        <span class="range-label">High</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px">
+        <span style="font-family:'DM Mono',monospace;font-size:13px;color:rgba(255,255,255,0.6)" id="range-low"></span>
+        <span style="font-family:'DM Mono',monospace;font-size:13px;color:rgba(255,255,255,0.6)" id="range-high"></span>
+      </div>
+      <p class="disclaimer">Estimates based on April 2026 US market benchmarks. Actual rates vary by carrier, lane, and contract terms.</p>
+    </div>
+
+    <div class="card full" id="breakdown-card" style="display:none">
+      <div class="card-title">Cost Breakdown</div>
+      <ul class="breakdown-list" id="breakdown-list"></ul>
+    </div>
+
+    <div class="card full">
+      <div class="card-title">Market Tips — April 2026</div>
+      <div class="tips-grid">
+        <div class="tip-item">
+          <div class="tip-icon">
+            <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M7 1v12M1 7h12" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="tip-title">TL rates up 16–17% YoY</div>
+          <div class="tip-body">Lock in contracts now before mid-year tightening adds further pressure.</div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">
+            <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 10l3-4 3 2 4-6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="tip-title">Intermodal widening</div>
+          <div class="tip-body">Cost advantage vs. truckload is growing. Audit long-haul lanes for conversion.</div>
+        </div>
+        <div class="tip-item">
+          <div class="tip-icon">
+            <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="7" cy="7" r="5" stroke="white" stroke-width="1.5"/>
+              <path d="M7 4v3l2 2" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="tip-title">Diesel above $5/gal</div>
+          <div class="tip-body">Build fuel cost scenarios into Q3 budgets. Surcharges are rising across modes.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  <p><span>Freight Pulse</span> — Logistics Intelligence Newsletter<br/>
+  Rate estimates use April 2026 US market benchmarks. Not financial or procurement advice.<br/>
+  Sources: C.H. Robinson, ACT Research, Supply Chain Dive.</p>
+</footer>
+
+<script>
+  let currentMode = 'TL';
+
+  function setMode(mode, el) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    const dimsField = document.getElementById('dims-field');
+    const palletsField = document.getElementById('pallets-field');
+    if (mode === 'LTL') {
+      dimsField.style.display = 'block';
+      palletsField.style.display = 'block';
+    } else {
+      dimsField.style.display = 'none';
+      palletsField.style.display = 'none';
+    }
+  }
+
+  document.getElementById('lane').addEventListener('change', function() {
+    const f = document.getElementById('custom-miles-field');
+    f.classList.toggle('hidden', this.value !== 'custom');
+  });
+
+  function getMiles() {
+    const lane = document.getElementById('lane').value;
+    if (lane === 'national') return 1500;
+    if (lane === 'regional') return 650;
+    if (lane === 'local') return 200;
+    return parseFloat(document.getElementById('custom-miles').value) || 500;
+  }
+
+  function fmt(n) {
+    return '$' + Math.round(n).toLocaleString();
+  }
+  function fmtpm(n) {
+    return '$' + n.toFixed(2);
+  }
+
+  function calculate() {
+    const weight = parseFloat(document.getElementById('weight').value) || 20000;
+    const diesel = parseFloat(document.getElementById('diesel').value) || 5.05;
+    const market = document.getElementById('market').value;
+    const equipment = document.getElementById('equipment').value;
+    const hazmat = document.getElementById('hazmat').value === 'yes';
+    const miles = getMiles();
+
+    const baseDiesel = 3.50;
+    const fuelAdj = (diesel - baseDiesel) / baseDiesel;
+
+    let baseRatePerMile, fscBase, fscPct;
+
+    if (currentMode === 'TL') {
+      baseRatePerMile = equipment === 'reefer' ? 3.20 : equipment === 'flatbed' ? 3.10 : 2.85;
+      fscBase = 0.65;
+      fscPct = 0.28 + fuelAdj * 0.10;
+    } else if (currentMode === 'LTL') {
+      baseRatePerMile = 0;
+      fscPct = 0.28 + fuelAdj * 0.10;
+    } else {
+      baseRatePerMile = equipment === 'reefer' ? 2.10 : 1.85;
+      fscBase = 0.50;
+      fscPct = 0.24 + fuelAdj * 0.08;
+    }
+
+    const marketMult = market === 'tight' ? 1.18 : market === 'soft' ? 0.88 : 1.0;
+
+    let linehaul, fuel, accessorial, total;
+
+    if (currentMode === 'LTL') {
+      const cwt = weight / 100;
+      const baseRate = equipment === 'reefer' ? 38 : 28;
+      linehaul = cwt * baseRate * (miles / 500) * marketMult;
+      fuel = linehaul * fscPct;
+      const pallets = parseInt(document.getElementById('pallets').value) || 1;
+      accessorial = pallets * 18 + (hazmat ? linehaul * 0.15 : 0);
+    } else {
+      linehaul = baseRatePerMile * miles * marketMult;
+      fuel = linehaul * fscPct;
+      accessorial = (hazmat ? linehaul * 0.15 : 0) + (equipment === 'reefer' ? miles * 0.18 : 0);
+    }
+
+    total = linehaul + fuel + accessorial;
+    const ratePerMile = total / miles;
+    const ratePerCWT = total / (weight / 100);
+
+    const variance = market === 'tight' ? 0.12 : 0.09;
+    const low = total * (1 - variance);
+    const high = total * (1 + variance);
+
+    document.getElementById('result-stats').innerHTML = `
+      <div class="result-stat">
+        <div class="val accent">${fmt(total)}</div>
+        <div class="lbl">Total Est. Rate</div>
+      </div>
+      <div class="result-stat">
+        <div class="val">${fmtpm(ratePerMile)}</div>
+        <div class="lbl">Per Mile</div>
+      </div>
+      <div class="result-stat">
+        <div class="val">${fmtpm(ratePerCWT)}</div>
+        <div class="lbl">Per CWT</div>
+      </div>
+    `;
+
+    document.getElementById('range-low').textContent = fmt(low);
+    document.getElementById('range-high').textContent = fmt(high);
+
+    const fills = {tight: '72%', balanced: '50%', soft: '30%'};
+    document.getElementById('range-fill').style.width = fills[market];
+
+    document.getElementById('breakdown-list').innerHTML = `
+      <li><span class="bk-label">Linehaul (${miles.toLocaleString()} mi)</span><span class="bk-val">${fmt(linehaul)}</span></li>
+      <li><span class="bk-label">Fuel Surcharge (${(fscPct*100).toFixed(1)}%)</span><span class="bk-val">${fmt(fuel)}</span></li>
+      <li><span class="bk-label">Accessorials &amp; Handling</span><span class="bk-val">${fmt(accessorial)}</span></li>
+      <li class="bk-total"><span class="bk-label">Estimated Total</span><span class="bk-val">${fmt(total)}</span></li>
+    `;
+
+    document.getElementById('result-card').style.display = 'block';
+    document.getElementById('breakdown-card').style.display = 'block';
+    document.getElementById('result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
